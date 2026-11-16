@@ -85,3 +85,16 @@ png(path.join(out, 'main-menu.png'), menu([
   { label: 'Info Screen' }, { label: 'Print from Media', sub: true }, { label: 'Level Bed' },
   { label: 'Change Filament', sub: true }, { label: 'Spools', sub: true },
 ], 1));
+// Project page extras: night mode on, the spool chooser (labels as in menu_main.cpp "%s %ug"), the menu during a print
+png(path.join(out, 'night-mode.png'), status({
+  hot: 210, hotPower: 52, bed: 60, bedPower: 70, fan: 60, left: '6:12', elapsed: '2:03', pct: 25,
+  night: true, file: 'helmet_PETG_0.2mm_8h15m.gcode',
+}));
+png(path.join(out, 'spools.png'), menu([
+  { label: 'Back' }, { label: 'PLA White 820g' }, { label: 'PLA Red 640g' },
+  { label: 'PETG Black 410g' }, { label: 'PLA Silk --' },
+], 2));
+png(path.join(out, 'print-menu.png'), menu([
+  { label: 'Info Screen' }, { label: 'Pause Print' }, { label: 'Night Mode' },
+  { label: 'Stop Print', sub: true }, { label: 'Tune', sub: true },
+], 2));

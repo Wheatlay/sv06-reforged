@@ -1,18 +1,22 @@
-<p align="center"><img src="assets/logo.svg" width="160" alt="SV06 Reforged logo"></p>
+<p align="center"><img src="assets/logo.svg" width="140" alt="SV06 Reforged logo"></p>
 
-# SV06 Reforged
+<h1 align="center">SV06 Reforged</h1>
 
-Custom firmware for the **original Sovol SV06** (board V131, 128x64 screen with a knob), built on Marlin 2.1.2.9
-and Sovol's stock settings.
+<p align="center">New firmware for the <b>original Sovol SV06</b>: it knows how much filament is left, prints quietly at night,<br>starts when you tell it to, and shows what matters on the screen. Built on Marlin 2.1.2.9 and Sovol's stock settings.</p>
 
-Not affiliated with Sovol. Not for the SV06 Plus or the SV06 ACE.
+<p align="center"><a href="https://wheatlay.github.io/sv06-reforged/"><b>Project page</b></a> · <a href="../../releases/latest"><b>Download</b></a> · <a href="https://wheatlay.github.io/sv06-reforged/spools.html">Spool page</a> · <a href="docs/FLASHING.md">Flashing guide</a></p>
+
+| Status screen | Night mode | Spools | Main menu |
+|---|---|---|---|
+| <img src="docs/shots/status-screen.png" alt="Status screen during a print"> | <img src="docs/shots/night-mode.png" alt="Status screen with night mode on"> | <img src="docs/shots/spools.png" alt="Spool list with grams left"> | <img src="docs/shots/main-menu.png" alt="Main menu"> |
+
+Only for the original SV06 (board V131, 128x64 screen with a knob). Not for the SV06 Plus or the SV06 ACE. Not affiliated with Sovol.
 
 ## Features
 
-- **Spool tracker.** The printer keeps track of how many grams are left on up to 8 spools, counted from what the
-  extruder actually pushed. It picks the spool from the file's material, and asks only when several spools match.
-  Before a print it warns you when the file needs more than is left. Set your spools up in the
-  [spool page](https://wheatlay.github.io/sv06-reforged/spools.html).
+- **Spool tracker.** Grams left on up to 8 spools, counted from what the extruder actually pushed. The printer picks
+  the spool from the file's material, asks only when several match, and warns you before a print that needs more
+  than is left.
 - **Night mode.** One switch in the menu makes printing slow and quiet for overnight prints, whatever the file asks
   for, and mutes the beeper.
 - **Delayed start.** Pick a file, choose "Start later" (30 minutes to 24 hours), and the screen counts down. At the
@@ -20,18 +24,14 @@ Not affiliated with Sovol. Not for the SV06 Plus or the SV06 ACE.
 - **Printed marks.** Files you printed to the end get a check mark, or a count, in the file list.
 - **Redesigned status screen.** Large time left and elapsed time, a progress bar with the percentage inside, and
   heater icons that fill with the power they get.
-
-  <img src="assets/status-screen.png" width="400" alt="Status screen during a print">
-
-- **Rearranged menus for everyday features.** Print, Level Bed, Change Filament, Spools and Night Mode sit at the
-  top of the main menu. During a print it shows Pause, Night Mode, Stop and Tune.
-
-  <img src="assets/main-menu.png" width="400" alt="Main menu">
-
+- **Menus for everyday use.** Print, Level Bed, Change Filament, Spools and Night Mode sit at the top of the main
+  menu. During a print it shows Pause, Night Mode, Stop and Tune.
 - **Input shaping and linear advance** for cleaner corners at speed.
-- **Bed mesh always on.** The mesh is applied after every homing, with no extra start G-code needed.
-- **Filament runout sensor support** for printers with Sovol's optional sensor. It's off by default, so printers
-  without one work as before. To turn it on: Configuration > Runout Sensor, then Configuration > Store Settings.
+- **Bed mesh always on.** Applied after every homing, with no extra start G-code needed.
+- **Filament runout sensor support** for Sovol's optional sensor. Off by default, so printers without one work as
+  before. To turn it on: Configuration > Runout Sensor, then Configuration > Store Settings.
+- **Safety check on every build.** Nothing hotter, faster or stronger than Sovol's stock firmware, the watchdog on,
+  and the bootloader untouched (see [Building](#building)).
 
 ## Managing spools from your PC
 
