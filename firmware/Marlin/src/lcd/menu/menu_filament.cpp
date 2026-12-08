@@ -35,6 +35,10 @@
 #if HAS_FILAMENT_SENSOR
   #include "../../feature/runout.h"
 #endif
+#if ENABLED(SPOOL_TRACKER)
+  #include "../../feature/spool.h"
+  #include "../../MarlinCore.h"
+#endif
 #if ENABLED(FILAMENT_LOAD_UNLOAD_GCODES)
   #include "../../MarlinCore.h"
 #endif
@@ -67,6 +71,19 @@ static void _change_filament_with_temp(const uint16_t celsius) {
 
 #if HAS_PREHEAT
   static void _change_filament_with_preset() {
+    #if ENABLED(SPOOL_TRACKER)
+      // SV06: loading a material preset outside a print loads a spool of that material
+      // (the current one if it already matches, else the first such spool)
+      if (_change_filament_mode != PAUSE_MODE_UNLOAD_FILAMENT && !printingIsActive() && !printingIsPaused()) {
+        char label[12];
+        strncpy_P(label, FTOP(ui.get_preheat_label(MenuItemBase::itemIndex)), sizeof(label) - 1);
+        label[sizeof(label) - 1] = '\0';
+        const uint8_t mat = material_from_name(label);
+        if (mat != 0xFF && spool.cur().material != mat)
+          for (uint8_t i = 0; i < SPOOL_MAX; i++)
+            if (spool.spools[i].name[0] && spool.spools[i].material == mat) { spool.select(i); break; }
+      }
+    #endif
     _change_filament_with_temp(ui.material_preset[MenuItemBase::itemIndex].hotend_temp);
   }
 #endif
@@ -135,7 +152,8 @@ void menu_change_filament() {
     // Change filament
     #if E_STEPPERS == 1
       FSTR_P const fmsg = GET_TEXT_F(MSG_FILAMENTCHANGE);
-      if (thermalManager.targetTooColdToExtrude(active_extruder))
+      // SV06: outside a print always ask for the material (sets its temperature and spool)
+      if (thermalManager.targetTooColdToExtrude(active_extruder) || TERN0(SPOOL_TRACKER, !printingIsActive() && !printingIsPaused()))
         SUBMENU_F(fmsg, []{ _menu_temp_filament_op(PAUSE_MODE_CHANGE_FILAMENT, 0); });
       else
         GCODES_ITEM_F(fmsg, F("M600 B0"));
@@ -213,7 +231,8 @@ void menu_change_filament() {
 
   #else
 
-    if (thermalManager.targetHotEnoughToExtrude(active_extruder))
+    // SV06: outside a print always ask for the material (sets its temperature and spool)
+    if (thermalManager.targetHotEnoughToExtrude(active_extruder) && TERN1(SPOOL_TRACKER, printingIsActive() || printingIsPaused()))
       queue.inject(F("M600B0"));
     else
       ui.goto_screen([]{ _menu_temp_filament_op(PAUSE_MODE_CHANGE_FILAMENT, 0); });

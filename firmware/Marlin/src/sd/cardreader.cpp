@@ -513,6 +513,10 @@ void CardReader::manage_media() {
   if (stat) {                       // Media Inserted
     safe_delay(500);                // Some boards need a delay to get settled
 
+    // SV06: the detect switch bounces while the card is pulled out; a "card in" blip that is
+    // gone after the settle delay is not an insertion, so don't try to mount (no "Media Init Fail")
+    if (!IS_SD_INSERTED()) { prev_stat = old_stat; return; }
+
     // Try to mount the media (only later with SD_IGNORE_AT_STARTUP)
     if (TERN1(SD_IGNORE_AT_STARTUP, old_stat != 2)) mount();
     if (!isMounted()) stat = 0;     // Not mounted?
