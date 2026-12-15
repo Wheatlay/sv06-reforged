@@ -21,6 +21,11 @@ Only for the original SV06 (board V131, 128x64 screen with a knob). Not for the 
   for, and mutes the beeper.
 - **Delayed start.** Pick a file, choose "Start later" (30 minutes to 24 hours), and the screen counts down. At the
   chosen time the printer heats and prints on its own, so only use it for prints you'd leave unattended anyway.
+- **Keep warm.** One switch in the menu: when a print ends, the bed stays at its print temperature and the nozzle
+  drops to 150°C, so the next print starts sooner. Both turn off after 30 minutes with no new print. A wave icon
+  on the status screen shows it's on.
+- **One file? Straight to print.** With a single file on the card, Print from media opens its start screen
+  directly. Print now comes first, Start later second.
 - **Printed marks.** Files you printed to the end get a check mark, or a count, in the file list.
 - **Redesigned status screen.** Large time left and elapsed time, a progress bar with the percentage inside, and
   heater icons that fill with the power they get.
@@ -30,6 +35,9 @@ Only for the original SV06 (board V131, 128x64 screen with a knob). Not for the 
 - **Bed mesh always on.** Applied after every homing, with no extra start G-code needed.
 - **Filament runout sensor support** for Sovol's optional sensor. Off by default, so printers without one work as
   before. To turn it on: Configuration > Runout Sensor, then Configuration > Store Settings.
+- **Printing from the PC over USB.** Larger serial buffer and an emergency parser, so OctoPrint and
+  slicers that upload to it (OrcaSlicer, PrusaSlicer) work well. Pause and cancel from the host react at once.
+  A setup example is in [docs/PC_PRINTING.md](docs/PC_PRINTING.md).
 - **Safety check on every build.** Nothing hotter, faster or stronger than Sovol's stock firmware, the watchdog on,
   and the bootloader untouched (see [Building](#building)).
 

@@ -61,7 +61,7 @@
 // @section info
 
 // Author info of this build printed to the host during boot and M115
-#define STRING_CONFIG_H_AUTHOR "(SV06 Reforged 1.2.2, based on Sovol V2.0.0_A)"  // Who made the changes.
+#define STRING_CONFIG_H_AUTHOR "(SV06 Reforged 1.3, based on Sovol V2.0.0_A)"  // Who made the changes.
 //#define CUSTOM_VERSION_FILE Version.h // Path from the root directory (no quotes)
 
 /**
@@ -838,7 +838,7 @@
                                   // is more than PID_FUNCTIONAL_RANGE then the PID will be shut off and the heater will be set to min/max.
 
   //#define PID_EDIT_MENU  // Add PID editing to the "Advanced Settings" menu. (~700 bytes of flash)
-  #define PID_AUTOTUNE_MENU  // Add PID auto-tuning to the "Advanced Settings" menu. (~250 bytes of flash)
+  //#define PID_AUTOTUNE_MENU // SV06: off to stay under the 233,472-byte limit; use M303 (docs/FIRST_BOOT.md)
 #endif
 
 // @section safety

@@ -64,6 +64,9 @@
 #if ENABLED(DELAYED_START)
   #include "feature/delayed_start.h"
 #endif
+#if ENABLED(KEEP_WARM)
+  #include "feature/keep_warm.h"
+#endif
 #include "sd/cardreader.h"
 
 #include "lcd/marlinui.h"
@@ -847,6 +850,7 @@ void idle(const bool no_stepper_sleep/*=false*/) {
   TERN_(PRINTCOUNTER, print_job_timer.tick());
 
   TERN_(DELAYED_START, delayed_start.task());
+  TERN_(KEEP_WARM, keepwarm.task());
   TERN_(SPOOL_TRACKER, spool.task());
 
   // Update the Beeper queue

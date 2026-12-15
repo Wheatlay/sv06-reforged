@@ -31,6 +31,9 @@
 #if HAS_HOTEND
 
 #include "../gcode.h"
+#if ENABLED(KEEP_WARM)
+  #include "../../feature/keep_warm.h"
+#endif
 #include "../../module/temperature.h"
 #include "../../module/motion.h"
 #include "../../module/planner.h"
@@ -105,6 +108,7 @@ void GcodeSuite::M104_M109(const bool isM109) {
       thermalManager.singlenozzle_temp[target_extruder] = temp;
       if (target_extruder != active_extruder) return;
     #endif
+    TERN_(KEEP_WARM, temp = keepwarm.filter_hotend(temp));
     thermalManager.setTargetHotend(temp, target_extruder);
 
     #if ENABLED(DUAL_X_CARRIAGE)

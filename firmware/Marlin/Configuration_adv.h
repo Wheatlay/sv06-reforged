@@ -1110,6 +1110,18 @@
 #endif
 
 /**
+ * Keep warm (SV06 custom)
+ * Toggle in the main menu (also while printing). When the print ends, the end G-code's M140 S0 keeps the bed
+ * at its print temperature and M104 S0 drops the nozzle to KEEP_WARM_HOTEND_TEMP instead, so the next print
+ * heats up faster. Off after KEEP_WARM_MINUTES, or as soon as anything sets a new temperature. Off at every boot.
+ */
+#define KEEP_WARM
+#if ENABLED(KEEP_WARM)
+  #define KEEP_WARM_HOTEND_TEMP 150   // (°C) Nozzle standby: below oozing, ~30 s back to print temperature
+  #define KEEP_WARM_MINUTES      30   // Heaters off after this, if no new print started
+#endif
+
+/**
  * Delayed start (SV06 custom)
  * After choosing a file: "Print now" or "Start later" with a 30-minute-step countdown (max 24 h).
  * Nothing heats or moves while waiting. Cancel from the main menu.
@@ -1485,7 +1497,7 @@
   //#define STATUS_MESSAGE_SCROLLING
 
   // Apply a timeout to low-priority status messages
-  //#define STATUS_MESSAGE_TIMEOUT_SEC 30 // (seconds)
+  #define STATUS_MESSAGE_TIMEOUT_SEC 10 // (seconds)
 
   // On the Info Screen, display XY with one decimal place when possible
   //#define LCD_DECIMAL_SMALL_XY
@@ -2439,7 +2451,7 @@
 
 // The ASCII buffer for serial input
 #define MAX_CMD_SIZE 96
-#define BUFSIZE 4
+#define BUFSIZE 16  // SV06: more queued commands for smooth printing from a host
 
 // Transmission to Host Buffer Size
 // To save 386 bytes of flash (and TX_BUFFER_SIZE+3 bytes of RAM) set to 0.
@@ -2486,7 +2498,7 @@
  * Currently handles M108, M112, M410, M876
  * NOTE: Not yet implemented for all platforms.
  */
-//#define EMERGENCY_PARSER
+#define EMERGENCY_PARSER  // SV06: M108/M112/M410 act at once when printing from a host (OctoPrint)
 
 /**
  * Realtime Reporting (requires EMERGENCY_PARSER)
@@ -3900,7 +3912,7 @@
 #define HOST_ACTION_COMMANDS
 #if ENABLED(HOST_ACTION_COMMANDS)
   //#define HOST_PAUSE_M76                // Tell the host to pause in response to M76
-  //#define HOST_PROMPT_SUPPORT           // Initiate host prompts to get user feedback
+  //#define HOST_PROMPT_SUPPORT           // SV06: off to stay under the 233,472-byte limit
   #if ENABLED(HOST_PROMPT_SUPPORT)
     //#define HOST_STATUS_NOTIFICATIONS   // Send some status messages to the host as notifications
   #endif

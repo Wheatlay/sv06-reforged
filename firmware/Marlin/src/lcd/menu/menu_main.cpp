@@ -38,6 +38,9 @@
 #if ENABLED(NIGHT_MODE)
   #include "../../feature/night_mode.h"
 #endif
+#if ENABLED(KEEP_WARM)
+  #include "../../feature/keep_warm.h"
+#endif
 #if ENABLED(DELAYED_START)
   #include "../../feature/delayed_start.h"
 #endif
@@ -308,6 +311,7 @@ void menu_main() {
     #endif
     // SV06: Night Mode right under Pause while printing (idle lists it near the top)
     TERN_(NIGHT_MODE, EDIT_ITEM(bool, MSG_NIGHT_MODE, &nightmode.enabled, nightmode.changed));
+    TERN_(KEEP_WARM, EDIT_ITEM(bool, MSG_KEEP_WARM, &keepwarm.enabled, keepwarm.changed));
     #if MACHINE_CAN_STOP
       SUBMENU(MSG_STOP_PRINT, []{
         MenuItem_confirm::select_screen(
@@ -382,6 +386,7 @@ void menu_main() {
     #endif
     TERN_(SPOOL_TRACKER, SUBMENU(MSG_SPOOLS, menu_spools));
     TERN_(NIGHT_MODE, EDIT_ITEM(bool, MSG_NIGHT_MODE, &nightmode.enabled, nightmode.changed));
+    TERN_(KEEP_WARM, EDIT_ITEM(bool, MSG_KEEP_WARM, &keepwarm.enabled, keepwarm.changed));
     #if ENABLED(DELAYED_START)
       if (delayed_start.armed()) ACTION_ITEM(MSG_DELAYED_START_CANCEL, delayed_start.cancel);
     #endif
@@ -394,6 +399,8 @@ void menu_main() {
       SUBMENU(MSG_PREHEAT_CUSTOM, menu_preheat_only);
     #endif
 
+    // SV06: Temperature before Motion when idle (preheating is more common than moving axes)
+    TERN_(HAS_TEMPERATURE, SUBMENU(MSG_TEMPERATURE, menu_temperature));
     SUBMENU(MSG_MOTION, menu_motion);
   }
 
@@ -406,7 +413,7 @@ void menu_main() {
   #endif
 
   #if HAS_TEMPERATURE
-    SUBMENU(MSG_TEMPERATURE, menu_temperature);
+    if (job) SUBMENU(MSG_TEMPERATURE, menu_temperature);  // SV06: idle lists it before Motion
   #endif
 
   #if HAS_POWER_MONITOR

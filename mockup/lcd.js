@@ -63,6 +63,16 @@
   const MOON16 = ['0000011111000000', '0001111100000000', '0011110000000000', '0111100000000000', '0111000000000000', '1111000000000000',
     '1110000000000000', '1110000000000000', '1110000000000000', '1111000000000001', '0111000000000010', '0111100000000110',
     '0011111000011100', '0001111111111000', '0000011111100000', '0000000000000000'];
+  // 16x16 heat waves over the bed for keep warm (same as sv06_warm_bmp)
+  const WARM16 = ['0000000000000000', '0010000100001000', '0100001000010000', '0100001000010000', '0010000100001000',
+    '0001000010000100', '0001000010000100', '0010000100001000', '0100001000010000', '0100001000010000', '0010000100001000',
+    '0000000000000000', '1111111111111111', '1111111111111111', '0000000000000000', '0000000000000000'];
+  // Night (moon) and keep warm side by side when both are on; x = left of a single icon
+  const modeIcons = (s, x, st) => {
+    if (st.night && st.warm) { bitmap(s, x - 12, 24, MOON16); bitmap(s, x + 4, 24, WARM16); }
+    else if (st.night) bitmap(s, x, 24, MOON16);
+    else if (st.warm) bitmap(s, x, 24, WARM16);
+  };
 
   /**
    * st: {state:'print'|'idle'|'wait', night, hot:{cur,tgt}, bed:{cur,tgt}, fan, pct, left, total, layer, layers,
@@ -101,15 +111,16 @@
     if (st.state === 'print') {
       text(s, B, 0, BASE, st.left);
       right(s, B, W, BASE, st.elapsed);
-      if (st.night) bitmap(s, 56, 24, MOON16);
+      modeIcons(s, 56, st);
     } else if (st.state === 'wait') {
       text(s, B, 0, BASE, st.startsIn);
       right(s, B, W, BASE, st.total);
-      if (st.night) bitmap(s, 56, 24, MOON16);
+      modeIcons(s, 56, st);
     } else if (st.msg) {
       text(s, F, 0, 34, st.msg);  // idle: messages take the place of Ready
     } else {
       text(s, B, 0, BASE, 'Ready');
+      modeIcons(s, st.night && st.warm ? 108 : 112, st);
     }
 
     // Progress bar with the percentage inside it

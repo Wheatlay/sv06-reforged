@@ -115,15 +115,9 @@ inline void sdcard_start_selected_file() {
 
   static void menu_sd_start() {
     START_MENU();
-    #if ENABLED(SPOOL_TRACKER)
-      // Cancel forgets the spool picked for this file, so a later print (e.g. from a host) doesn't switch to it
-      ACTION_ITEM(MSG_BUTTON_CANCEL, []{
-        spool.pending_spool = -1; spool.pending_material = 0xFF; spool.pending_grams = 0;
-        ui.goto_previous_screen();
-      });
-    #else
-      BACK_ITEM(MSG_BUTTON_CANCEL);
-    #endif
+    // SV06: Print now first (a double click prints), Start later second, Cancel last
+    ACTION_ITEM(MSG_PRINT_NOW, sdcard_start_selected_file);
+    SUBMENU(MSG_START_LATER, screen_start_later);
     #if ENABLED(SPOOL_TRACKER)
       const uint8_t ps = spool.pending_spool >= 0 ? uint8_t(spool.pending_spool) : spool.active;
       static char spool_label[SPOOL_NAME_LEN + 12];
@@ -145,8 +139,15 @@ inline void sdcard_start_selected_file() {
         STATIC_ITEM(MSG_SPOOL_MISMATCH, SS_LEFT | SS_WARN, type_name);
       }
     #endif
-    ACTION_ITEM(MSG_PRINT_NOW, sdcard_start_selected_file);
-    SUBMENU(MSG_START_LATER, screen_start_later);
+    #if ENABLED(SPOOL_TRACKER)
+      // Cancel forgets the spool picked for this file, so a later print (e.g. from a host) doesn't switch to it
+      ACTION_ITEM(MSG_BUTTON_CANCEL, []{
+        spool.pending_spool = -1; spool.pending_material = 0xFF; spool.pending_grams = 0;
+        ui.goto_previous_screen();
+      });
+    #else
+      BACK_ITEM(MSG_BUTTON_CANCEL);
+    #endif
     END_MENU();
   }
 
@@ -255,6 +256,19 @@ void menu_media_filelist() {
 #endif
 
 void menu_media() {
+  #if ENABLED(DELAYED_START) && DISABLED(MULTI_VOLUME)
+    // SV06: a card with a single file (no folders) skips the file list and opens its print screen
+    if (card.isMounted() && card.flag.workDirIsRoot && card.get_num_items() == 1) {
+      card.selectFileByIndexSorted(0);
+      if (!card.flag.filenameIsDir) {
+        #if ENABLED(SPOOL_TRACKER)
+          { char path[MAXPATHNAMELENGTH]; card.getAbsSelectedFilename(path); spool.file_chosen(path); }
+        #endif
+        ui.goto_screen(menu_sd_start);
+        return;
+      }
+    }
+  #endif
   TERN(MULTI_VOLUME, menu_media_select, menu_media_filelist)();
 }
 

@@ -31,6 +31,9 @@
 #if HAS_HEATED_BED
 
 #include "../gcode.h"
+#if ENABLED(KEEP_WARM)
+  #include "../../feature/keep_warm.h"
+#endif
 #include "../../module/temperature.h"
 #include "../../lcd/marlinui.h"
 
@@ -81,6 +84,7 @@ void GcodeSuite::M140_M190(const bool isM190) {
 
   if (!got_temp) return;
 
+  TERN_(KEEP_WARM, temp = keepwarm.filter_bed(temp));
   thermalManager.setTargetBed(temp);
   thermalManager.isHeatingBed() ? LCD_MESSAGE(MSG_BED_HEATING) : LCD_MESSAGE(MSG_BED_COOLING);
 

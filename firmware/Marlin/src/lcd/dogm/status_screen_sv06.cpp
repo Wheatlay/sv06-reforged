@@ -37,6 +37,9 @@
 #if ENABLED(NIGHT_MODE)
   #include "../../feature/night_mode.h"
 #endif
+#if ENABLED(KEEP_WARM)
+  #include "../../feature/keep_warm.h"
+#endif
 #if ENABLED(DELAYED_START)
   #include "../../feature/delayed_start.h"
 #endif
@@ -107,6 +110,16 @@ namespace {
 
 } // namespace
 
+// Night mode (moon) and keep warm (heat waves) in the middle gap; side by side when both are on
+static void mode_icons(const uint8_t x, const bool night, const bool warm) {
+  if (night && warm) {
+    u8g.drawBitmapP(x - 12, 24, SV06_MOON_BW, SV06_MOON_H, sv06_moon_bmp); // moon pixels end at column 14
+    u8g.drawBitmapP(x + 4, 24, SV06_WARM_BW, SV06_WARM_H, sv06_warm_bmp);
+  }
+  else if (night) u8g.drawBitmapP(x, 24, SV06_MOON_BW, SV06_MOON_H, sv06_moon_bmp);
+  else if (warm)  u8g.drawBitmapP(x, 24, SV06_WARM_BW, SV06_WARM_H, sv06_warm_bmp);
+}
+
 void MarlinUI::draw_status_screen() {
   enum State : uint8_t { ST_IDLE, ST_PRINT, ST_WAIT };
 
@@ -127,6 +140,7 @@ void MarlinUI::draw_status_screen() {
              printing = printingIsActive() || paused,
              waiting = TERN0(DELAYED_START, delayed_start.armed()),
              night = TERN0(NIGHT_MODE, nightmode.enabled),
+             warm = TERN0(KEEP_WARM, keepwarm.enabled),
              blink = get_blink();
   const State state = printing ? ST_PRINT : waiting ? ST_WAIT : ST_IDLE;
   if (state != ST_PRINT) sv06_m73_seen = false; // next print starts without slicer values
@@ -210,7 +224,7 @@ void MarlinUI::draw_status_screen() {
     u8g.drawStr(0, BASE, buf);
     fmt_time(buf, print_job_timer.duration(), false);
     draw_right(128, BASE, buf);
-    if (night) u8g.drawBitmapP(56, 24, SV06_MOON_BW, SV06_MOON_H, sv06_moon_bmp);
+    mode_icons(56, night, warm);
   }
   else if (state == ST_WAIT) {
     #if ENABLED(DELAYED_START)
@@ -220,7 +234,7 @@ void MarlinUI::draw_status_screen() {
       const uint16_t est = delayed_start.estimate_minutes();
       fmt_time(buf, est * 60UL, est == 0);
       draw_right(128, BASE, buf);
-      if (night) u8g.drawBitmapP(56, 24, SV06_MOON_BW, SV06_MOON_H, sv06_moon_bmp);
+      mode_icons(56, night, warm);
     #endif
   }
   else if (has_msg) {
@@ -231,6 +245,7 @@ void MarlinUI::draw_status_screen() {
     u8g.setFont(SV06_FONT_B);
     flash_copy(buf, sizeof(buf), GET_TEXT(MSG_SV06_READY));
     u8g.drawStr(0, BASE, buf);
+    mode_icons(night && warm ? 108 : 112, night, warm); // right side, "Ready" is on the left
   }
 
   // Progress bar with the percentage inside it

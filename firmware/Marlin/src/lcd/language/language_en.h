@@ -851,8 +851,13 @@ namespace Language_en {
 
   LSTR MSG_SOUND                          = _UxGT("Sound");
   LSTR MSG_NIGHT_MODE                     = _UxGT("Night Mode");
-  LSTR MSG_NIGHT_MODE_ON                  = _UxGT("Night mode on");
-  LSTR MSG_NIGHT_MODE_OFF                 = _UxGT("Night mode off");
+  LSTR MSG_NIGHT_MODE_ON                  = _UxGT("Night mode: ON");
+  LSTR MSG_NIGHT_MODE_OFF                 = _UxGT("Night mode: OFF");
+  LSTR MSG_KEEP_WARM                      = _UxGT("Keep Warm");
+  LSTR MSG_KEEP_WARM_ON                   = _UxGT("Keep warm: ON");
+  LSTR MSG_KEEP_WARM_OFF                  = _UxGT("Keep warm: OFF");
+  LSTR MSG_KEEP_WARM_HOLDING              = _UxGT("Keeping warm");
+  LSTR MSG_KEEP_WARM_ENDED                = _UxGT("Keep warm ended");
   LSTR MSG_PRINT_NOW                      = _UxGT("Print now");
   LSTR MSG_START_LATER                    = _UxGT("Start later");
   LSTR MSG_DELAYED_START_IN               = _UxGT("Start in");
