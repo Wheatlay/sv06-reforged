@@ -105,7 +105,8 @@ uv run --no-project tools/safety_check.py --bin
 ```
 
 The safety check must pass before a build goes on a printer. It checks three things:
-- no value is hotter, faster or stronger than in Sovol's stock firmware;
+- no value is hotter, faster or stronger than in Sovol's stock firmware
+  (the filament-change purge runs at 4 mm/s instead of 2, still well under the E-axis limit, which the check covers);
 - the watchdog is on;
 - the firmware is at most 233,472 bytes (the GD32 runs the upper flash too slowly) and starts at 0x08007000,
   above the bootloader.

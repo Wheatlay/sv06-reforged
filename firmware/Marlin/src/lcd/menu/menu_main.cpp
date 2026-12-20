@@ -238,8 +238,8 @@ void menu_configuration();
 #if ENABLED(ADVANCED_PAUSE_FEATURE)
   // This menu item is last with an encoder. Otherwise, somewhere in the middle.
   #if E_STEPPERS == 1 && DISABLED(FILAMENT_LOAD_UNLOAD_GCODES)
-    #define FILAMENT_CHANGE_ITEM() YESNO_ITEM(MSG_FILAMENTCHANGE, menu_change_filament, nullptr, \
-                                    GET_TEXT_F(MSG_FILAMENTCHANGE), (const char *)nullptr, F("?"))
+    // SV06: no "Change Filament?" Yes/No prompt; one-shot action (menu_change_filament queues M600 or opens a screen)
+    #define FILAMENT_CHANGE_ITEM() ACTION_ITEM(MSG_FILAMENTCHANGE, menu_change_filament)
   #else
     #define FILAMENT_CHANGE_ITEM() SUBMENU(MSG_FILAMENTCHANGE, menu_change_filament)
   #endif
